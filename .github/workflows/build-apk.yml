@@ -34,6 +34,11 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
+
+      - name: Accept Android SDK Licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
@@ -118,3 +123,6 @@ jobs:
         with:
           files: EL-ARJAWY-AL-QURAN-TAJWID.apk
           generate_release_notes: true
+```[cite: 1]
+
+Salin seluruh isi di atas untuk menggantikan file `.github/workflows/build-apk.yml` di repository Anda, lalu commit dan jalankan ulang workflow-nya.
