@@ -1,0 +1,224 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-arabic: "Scheherazade New", "Amiri", "Traditional Arabic", serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+/* Arabic Mushaf typography — keep inner spans strictly color-only so cursive joining never breaks */
+.arabic-text {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-feature-settings: "kern" 1, "liga" 1, "clig" 1, "calt" 1, "mark" 1, "mkmk" 1;
+  text-rendering: optimizeLegibility;
+  word-spacing: 0.04em;
+}
+
+/* Tajwid color tokens — calibrated for high contrast on warm parchment (#FFFDF7) and deep charcoal (#17141E) */
+.tj-mad {
+  color: #198234;
+}
+.dark .tj-mad {
+  color: #4ADE80;
+}
+
+.tj-idgham {
+  color: #0277BD;
+}
+.dark .tj-idgham {
+  color: #38BDF8;
+}
+
+.tj-iqlab {
+  color: #8E24AA;
+}
+.dark .tj-iqlab {
+  color: #C084FC;
+}
+
+.tj-ikhfa {
+  color: #D45500;
+}
+.dark .tj-ikhfa {
+  color: #FB923C;
+}
+
+.tj-ghunnah {
+  color: #B91C6C;
+}
+.dark .tj-ghunnah {
+  color: #F472B6;
+}
+
+.tj-qalqalah {
+  color: #C92020;
+}
+.dark .tj-qalqalah {
+  color: #F87171;
+}
+
+.tj-silent {
+  color: #7D7468;
+}
+.dark .tj-silent {
+  color: #8E857A;
+}
+
+.tj-normal {
+  color: #18141E;
+}
+.dark .tj-normal {
+  color: #F3EEE3;
+}
+
+.tj-dim {
+  opacity: 0.34;
+}
+
+.tj-focus {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* Subtle warm parchment ruled line texture matching printed Mushaf */
+.mushaf-ruled {
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 1px),
+    rgba(196, 168, 112, 0.24) calc(100% - 1px)
+  );
+  background-size: 100% 100%;
+}
+
+.dark .mushaf-ruled {
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 1px),
+    rgba(185, 141, 43, 0.14) calc(100% - 1px)
+  );
+}
+
+/* Clean custom audio seek range slider */
+.audio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  height: 24px;
+}
+
+.audio-range:focus-visible {
+  outline: 2px solid #F2C94C;
+  outline-offset: 3px;
+  border-radius: 9999px;
+}
+
+.audio-range::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.audio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 2px solid #F2C94C;
+  margin-top: -5px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease;
+}
+
+.audio-range:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.audio-range::-moz-range-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.audio-range::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 2px solid #F2C94C;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Settings range slider */
+.settings-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  height: 28px;
+}
+
+.settings-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(67, 16, 96, 0.16);
+}
+
+.dark .settings-range::-webkit-slider-runnable-track {
+  background: rgba(214, 174, 75, 0.22);
+}
+
+.settings-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #431060;
+  border: 2px solid #F2C94C;
+  margin-top: -6px;
+}
+
+.dark .settings-range::-webkit-slider-thumb {
+  background: #D6AE4B;
+  border: 2px solid #17141E;
+}
+
+/* Subtle scrollbar for drawers and translation panel */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(140, 114, 68, 0.35) transparent;
+}
+
+.dark .thin-scroll {
+  scrollbar-color: rgba(214, 174, 75, 0.28) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

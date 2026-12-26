@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#431060" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="El Arjawy" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>EL ARJAWY AL-QURAN TAJWID</title>
+    <meta
+      name="description"
+      content="Aplikasi Al-Qur'an tajwid berwarna yang ringan, lengkap dengan terjemahan bahasa Indonesia, audio murottal per ayat, mode gelap, dan pencarian ayat cepat."
+    />
+    <meta property="og:title" content="EL ARJAWY AL-QURAN TAJWID" />
+    <meta
+      property="og:description"
+      content="Al-Qur'an tajwid berwarna ringan dengan terjemahan bahasa Indonesia, audio murottal per ayat, mode gelap, dan pencarian ayat cepat."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('elarjawy_settings_v1');
+          if (saved) {
+            var parsed = JSON.parse(saved);
+            if (parsed && parsed.theme === 'dark') {
+              document.documentElement.classList.add('dark');
+            }
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F6EED9] text-[#18141E] dark:bg-[#0F0C15] dark:text-[#F3EEE3] antialiased selection:bg-[#431060]/15 dark:selection:bg-[#D6AE4B]/25">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

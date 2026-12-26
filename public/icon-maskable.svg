@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5B1B82" />
+      <stop offset="55%" stop-color="#431060" />
+      <stop offset="100%" stop-color="#28093B" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBE28A" />
+      <stop offset="50%" stop-color="#F2C94C" />
+      <stop offset="100%" stop-color="#C89318" />
+    </linearGradient>
+    <linearGradient id="pageL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#EFE0B8" />
+      <stop offset="100%" stop-color="#FFFDF7" />
+    </linearGradient>
+    <linearGradient id="pageR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFDF7" />
+      <stop offset="100%" stop-color="#EFE0B8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed solid royal plum canvas for Android adaptive masking -->
+  <rect width="512" height="512" fill="url(#bg)" />
+
+  <!-- Foreground logo scaled into central 66% safe zone -->
+  <g transform="translate(256 256) scale(0.66) translate(-256 -256)">
+    <g transform="translate(256 238)" opacity="0.22">
+      <rect x="-126" y="-126" width="252" height="252" rx="18" fill="#F2C94C" />
+      <rect x="-126" y="-126" width="252" height="252" rx="18" fill="#F2C94C" transform="rotate(45)" />
+    </g>
+
+    <g transform="translate(256 106)">
+      <polygon points="0,-26 22,0 0,26 -22,0" fill="#165E3A" stroke="url(#gold)" stroke-width="5" />
+      <circle cx="0" cy="0" r="7" fill="#FBE28A" />
+    </g>
+
+    <path
+      d="M84 182 C142 150, 206 156, 256 196 C306 156, 370 150, 428 182 L428 336 C370 306, 306 312, 256 346 C206 312, 142 306, 84 336 Z"
+      fill="#165E3A"
+      stroke="url(#gold)"
+      stroke-width="12"
+      stroke-linejoin="round"
+    />
+
+    <path
+      d="M104 196 C152 170, 210 176, 256 210 L256 330 C210 298, 152 292, 104 316 Z"
+      fill="url(#pageL)"
+      stroke="#C89318"
+      stroke-width="4"
+      stroke-linejoin="round"
+    />
+
+    <path
+      d="M408 196 C360 170, 302 176, 256 210 L256 330 C302 298, 360 292, 408 316 Z"
+      fill="url(#pageR)"
+      stroke="#C89318"
+      stroke-width="4"
+      stroke-linejoin="round"
+    />
+
+    <g stroke-linecap="round" stroke-width="8">
+      <path d="M130 226 Q172 214 228 228" fill="none" stroke="#198234" />
+      <path d="M130 250 Q172 238 228 252" fill="none" stroke="#18141E" opacity="0.75" />
+      <path d="M130 274 Q172 262 228 276" fill="none" stroke="#0277BD" />
+      <path d="M130 296 Q168 286 214 296" fill="none" stroke="#D45500" />
+    </g>
+
+    <g stroke-linecap="round" stroke-width="8">
+      <path d="M284 228 Q340 214 382 226" fill="none" stroke="#8E24AA" />
+      <path d="M284 252 Q340 238 382 250" fill="none" stroke="#18141E" opacity="0.75" />
+      <path d="M284 276 Q340 262 382 274" fill="none" stroke="#C92020" />
+      <path d="M298 296 Q344 286 382 296" fill="none" stroke="#198234" />
+    </g>
+
+    <line x1="256" y1="208" x2="256" y2="336" stroke="#C89318" stroke-width="6" />
+
+    <path
+      d="M120 398 L256 340 L392 398"
+      fill="none"
+      stroke="url(#gold)"
+      stroke-width="16"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>

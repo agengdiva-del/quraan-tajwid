@@ -1,0 +1,6 @@
+{
+  "name": "EL ARJAWY AL-QURAN TAJWID",
+  "description": "Aplikasi Al-Qur'an tajwid berwarna yang ringan, lengkap dengan terjemahan bahasa Indonesia, audio murottal per ayat, mode gelap, dan pencarian ayat cepat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
