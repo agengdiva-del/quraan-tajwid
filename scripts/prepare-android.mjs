@@ -11,28 +11,69 @@ if (!fs.existsSync(androidDir)) {
   process.exit(1);
 }
 
-// 1. Copy pre-generated royal-plum & gold launcher icons into all mipmap densities
+// 1. Copy pre-generated royal-plum & gold launcher icons into all mipmap densities (fail loudly if missing)
 const densities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'];
+const iconFiles = ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png'];
+let copiedIcons = 0;
+
 for (const density of densities) {
   const fromDir = path.join(srcIconsDir, `mipmap-${density}`);
   const toDir = path.join(resDir, `mipmap-${density}`);
-  if (!fs.existsSync(fromDir)) continue;
+  if (!fs.existsSync(fromDir)) {
+    throw new Error(`[prepare-android] Folder ikon tidak ditemukan: ${fromDir}`);
+  }
   fs.mkdirSync(toDir, { recursive: true });
-  for (const file of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
+  for (const file of iconFiles) {
     const src = path.join(fromDir, file);
-    if (fs.existsSync(src)) {
-      fs.copyFileSync(src, path.join(toDir, file));
+    if (!fs.existsSync(src)) {
+      throw new Error(`[prepare-android] File ikon tidak ditemukan: ${src}`);
     }
+    fs.copyFileSync(src, path.join(toDir, file));
+    copiedIcons += 1;
   }
 }
-console.log('[prepare-android] Launcher icons copied (mdpi → xxxhdpi).');
+console.log(`[prepare-android] ${copiedIcons} launcher icons copied (mdpi → xxxhdpi).`);
 
-// 2. Match adaptive icon background color to seamless royal plum canvas (#360A47)
+// 2. Write Android Adaptive Icon XML descriptors (Android 8+)
+const anyDpiDir = path.join(resDir, 'mipmap-anydpi-v26');
+fs.mkdirSync(anyDpiDir, { recursive: true });
+const adaptiveIconXml = `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+`;
+fs.writeFileSync(path.join(anyDpiDir, 'ic_launcher.xml'), adaptiveIconXml, 'utf8');
+fs.writeFileSync(path.join(anyDpiDir, 'ic_launcher_round.xml'), adaptiveIconXml, 'utf8');
+
+// 3. Copy custom splash drawables & remove default Capacitor placeholder splashes
 const bgColorPath = path.join(srcIconsDir, 'bg_color.txt');
 const bgHex = fs.existsSync(bgColorPath)
   ? fs.readFileSync(bgColorPath, 'utf8').trim() || '#360A47'
   : '#360A47';
 
+const drawableDir = path.join(resDir, 'drawable');
+fs.mkdirSync(drawableDir, { recursive: true });
+
+for (const splashFile of ['splash.png', 'ic_splash_logo.png']) {
+  const srcSplash = path.join(srcIconsDir, 'drawable', splashFile);
+  if (fs.existsSync(srcSplash)) {
+    fs.copyFileSync(srcSplash, path.join(drawableDir, splashFile));
+  }
+}
+
+// Remove orientation-specific default Capacitor splash placeholders so Android uses our single lightweight drawable/splash.png
+for (const entry of fs.readdirSync(resDir, { withFileTypes: true })) {
+  if (entry.isDirectory() && /^drawable-(port|land)-/.test(entry.name)) {
+    const target = path.join(resDir, entry.name, 'splash.png');
+    if (fs.existsSync(target)) {
+      fs.unlinkSync(target);
+    }
+  }
+}
+console.log('[prepare-android] Custom splash logo drawables applied (redundant placeholders removed).');
+
+// 4. Match adaptive icon background color to seamless royal plum canvas (#360A47)
 const valuesDir = path.join(resDir, 'values');
 fs.mkdirSync(valuesDir, { recursive: true });
 
@@ -42,7 +83,7 @@ fs.writeFileSync(
   'utf8'
 );
 
-// 3. Ensure strings.xml carries the exact Indonesian app name
+// 5. Ensure strings.xml carries the exact app name (escaped apostrophe for Android aapt2)
 const stringsPath = path.join(valuesDir, 'strings.xml');
 fs.writeFileSync(
   stringsPath,
@@ -57,7 +98,7 @@ fs.writeFileSync(
   'utf8'
 );
 
-// 4. Patch styles.xml window background & status/navigation bar colors for smooth launch
+// 6. Patch styles.xml window background & status/navigation bar colors for smooth launch
 const stylesPath = path.join(valuesDir, 'styles.xml');
 if (fs.existsSync(stylesPath)) {
   let styles = fs.readFileSync(stylesPath, 'utf8');
@@ -71,10 +112,36 @@ if (fs.existsSync(stylesPath)) {
   }
 }
 
-// 5. Ensure INTERNET & ACCESS_NETWORK_STATE permissions in AndroidManifest.xml
+// 7. Configure Android 12+ native SplashScreen icon (API 31+)
+const valuesV31Dir = path.join(resDir, 'values-v31');
+fs.mkdirSync(valuesV31Dir, { recursive: true });
+fs.writeFileSync(
+  path.join(valuesV31Dir, 'styles.xml'),
+  `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@drawable/splash</item>
+        <item name="android:windowSplashScreenBackground">${bgHex}</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="android:statusBarColor">#431060</item>
+        <item name="android:navigationBarColor">#431060</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>
+`,
+  'utf8'
+);
+
+// 8. Verify AndroidManifest.xml permissions and explicit launcher icon attributes
 const manifestPath = path.join(androidDir, 'app', 'src', 'main', 'AndroidManifest.xml');
 if (fs.existsSync(manifestPath)) {
   let manifest = fs.readFileSync(manifestPath, 'utf8');
+  if (!manifest.includes('android:icon=')) {
+    manifest = manifest.replace('<application', '<application android:icon="@mipmap/ic_launcher"');
+  }
+  if (!manifest.includes('android:roundIcon=')) {
+    manifest = manifest.replace('<application', '<application android:roundIcon="@mipmap/ic_launcher_round"');
+  }
   if (!manifest.includes('android.permission.INTERNET')) {
     manifest = manifest.replace(
       '</manifest>',
@@ -88,10 +155,10 @@ if (fs.existsSync(manifestPath)) {
     );
   }
   fs.writeFileSync(manifestPath, manifest, 'utf8');
-  console.log('[prepare-android] Verified AndroidManifest.xml permissions.');
+  console.log('[prepare-android] Verified AndroidManifest.xml icons and permissions.');
 }
 
-// 6. Sync app versionName / versionCode from package.json & optional CI env var
+// 9. Sync app versionName / versionCode from package.json & optional CI env var
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
 const versionName = pkg.version || '1.0.0';
 const versionCode = Number.parseInt(process.env.ANDROID_VERSION_CODE || '1', 10) || 1;
@@ -122,4 +189,4 @@ if (fs.existsSync(gradlePath)) {
   console.log(`[prepare-android] Synced version ${versionName} (${versionCode}).`);
 }
 
-console.log('[prepare-android] Android project ready for Gradle APK build.');
+console.log('[prepare-android] Android project ready with custom logo, adaptive icons, and splash screen.');
