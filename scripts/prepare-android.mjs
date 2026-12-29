@@ -48,8 +48,8 @@ fs.writeFileSync(
   stringsPath,
   `<?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">EL ARJAWY AL-QURAN TAJWID</string>
-    <string name="title_activity_main">EL ARJAWY AL-QURAN TAJWID</string>
+    <string name="app_name">elArjawy Qur\\'an Tajwid</string>
+    <string name="title_activity_main">elArjawy Qur\\'an Tajwid</string>
     <string name="package_name">com.elarjawy.qurantajwid</string>
     <string name="custom_url_scheme">com.elarjawy.qurantajwid</string>
 </resources>

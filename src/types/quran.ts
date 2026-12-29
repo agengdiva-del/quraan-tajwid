@@ -79,13 +79,38 @@ export interface LastRead {
   verseKey: string;
   verseNumber: number;
   juzNumber: number;
+  viewMode?: ViewMode;
   updatedAt: number;
+}
+
+export interface ReadingHistoryItem {
+  id: string;
+  pageNumber: number;
+  chapterId: number;
+  chapterName: string;
+  verseKey: string;
+  verseNumber: number;
+  juzNumber: number;
+  viewMode: ViewMode;
+  visitedAt: number;
+}
+
+export interface KhatamCompletion {
+  round: number;
+  completedAt: number;
+  totalPages: number;
+}
+
+export interface KhatamState {
+  round: number;
+  completedPages: number[];
+  completedDates: KhatamCompletion[];
 }
 
 export type ViewMode = 'mushaf' | 'per-ayat';
 export type ThemeMode = 'light' | 'dark';
 export type RepeatMode = 'off' | 'ayah' | 'page';
-export type NavTab = 'surah' | 'juz' | 'halaman';
+export type NavTab = 'surah' | 'juz' | 'halaman' | 'riwayat';
 
 export interface ReaderSettings {
   theme: ThemeMode;

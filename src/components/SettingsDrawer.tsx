@@ -301,6 +301,33 @@ export function SettingsDrawer({
           </section>
 
           <PWAInstallCard />
+
+          {/* Tentang aplikasi */}
+          <section className="pt-4 border-t border-[#EFE2C2] dark:border-[#272136] space-y-2.5">
+            <h3 className="text-xs font-semibold text-[#6A5E50] dark:text-[#A09686]">
+              Tentang aplikasi
+            </h3>
+            <div className="rounded-xl border border-[#C9961E]/55 dark:border-[#C99E3A]/40 bg-[#FBF4E3] dark:bg-[#1B1726] p-3.5 space-y-2.5">
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/pwa-192x192.png"
+                  alt="Logo elArjawy Qur'an Tajwid"
+                  className="w-9 h-9 rounded-lg object-cover ring-1 ring-[#C9961E]/60 shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[#431060] dark:text-[#E6C15A] truncate">
+                    elArjawy Qur'an Tajwid
+                  </div>
+                  <div className="text-[11px] text-[#6E6254] dark:text-[#9E9484]">
+                    Al-Qur’an Tajwid Berwarna & Terjemahan Indonesia
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs leading-relaxed text-[#332B24] dark:text-[#DDD5C5]">
+                Jika aplikasi ini bermanfaat, cukup doakan kami dan mohon hadiah Al-Fatihah untuk kami sekeluarga.
+              </p>
+            </div>
+          </section>
         </div>
       </div>
     </div>

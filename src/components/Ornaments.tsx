@@ -138,56 +138,56 @@ export function MushafHeaderCartouche({
   onOpenPage,
 }: MushafHeaderCartoucheProps) {
   return (
-    <div className="flex items-center justify-center gap-0.5 px-0.5 sm:px-1 mb-1.5 select-none shrink-0">
-      <WingFlourish className="hidden sm:block w-6 h-4 shrink-0" />
+    <div className="flex items-center justify-center gap-0.5 min-w-0 flex-1 select-none">
+      <WingFlourish className="hidden md:block w-5 h-3.5 shrink-0" />
 
       {/* Halaman left cartouche (authentic RTL Mushaf order) */}
       <button
         type="button"
         onClick={onOpenPage}
-        title="Lompat ke Halaman (1–604)"
-        className="relative flex-[1.15] max-w-[136px] h-9 sm:h-[38px] px-2 rounded-full border-[1.5px] border-[#165E3A] dark:border-[#C99E3A]/75 bg-[#FBF4DC] dark:bg-[#1C1826] shadow-[inset_0_0_0_1.5px_rgba(212,160,36,0.45)] dark:shadow-[inset_0_0_0_1.5px_rgba(33,92,62,0.55)] hover:bg-[#F5E8BE] dark:hover:bg-[#252033] transition-colors flex flex-col items-center justify-center min-w-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#431060] dark:focus-visible:outline-[#F2C94C] cursor-pointer"
+        title={`Halaman ${pageNumber} (${sheetLabel}) — lompat halaman`}
+        className="relative flex-[1.1] max-w-[126px] h-8 sm:h-[34px] px-2 rounded-full border-[1.5px] border-[#165E3A] dark:border-[#C99E3A]/75 bg-[#FBF4DC] dark:bg-[#1C1826] shadow-[inset_0_0_0_1px_rgba(212,160,36,0.4)] hover:bg-[#F5E8BE] dark:hover:bg-[#252033] transition-colors flex flex-col items-center justify-center min-w-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#431060] dark:focus-visible:outline-[#F2C94C] cursor-pointer"
       >
-        <span className="text-[11.5px] sm:text-xs font-bold text-[#1D1824] dark:text-[#F3EEE3] leading-[1.15] whitespace-nowrap tabular-nums">
-          Halaman {pageNumber}
+        <span className="text-[11px] sm:text-xs font-bold text-[#1D1824] dark:text-[#F3EEE3] leading-none whitespace-nowrap tabular-nums">
+          Hal. {pageNumber}
         </span>
-        <span className="text-[9px] sm:text-[9.5px] font-medium text-[#5A4E3F] dark:text-[#BFB39E] leading-[1.1] truncate max-w-full tabular-nums">
+        <span className="hidden sm:block text-[9px] font-medium text-[#5A4E3F] dark:text-[#BFB39E] leading-[1.1] truncate max-w-full tabular-nums mt-0.5">
           {sheetLabel}
         </span>
       </button>
 
-      <FinialKnot className="w-4 h-3 sm:w-6 sm:h-4 shrink-0 -mx-0.5" />
+      <FinialKnot className="w-3.5 h-2.5 sm:w-5 sm:h-3.5 shrink-0 -mx-0.5" />
 
       {/* Surah center cartouche */}
       <button
         type="button"
         onClick={onOpenSurah}
-        title="Pilih Surah"
-        className="relative flex-[1.85] max-w-[260px] h-9 sm:h-[38px] px-3 sm:px-4 rounded-full border-[1.5px] border-[#165E3A] dark:border-[#C99E3A]/85 bg-[#FBF4DC] dark:bg-[#1C1826] shadow-[inset_0_0_0_1.5px_rgba(212,160,36,0.55)] dark:shadow-[inset_0_0_0_1.5px_rgba(33,92,62,0.65)] hover:bg-[#F5E8BE] dark:hover:bg-[#252033] transition-colors flex flex-col items-center justify-center min-w-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#431060] dark:focus-visible:outline-[#F2C94C] cursor-pointer"
+        title={`${surahLabel} (${surahNumber}) — pilih surah`}
+        className="relative flex-[1.9] max-w-[260px] h-8 sm:h-[34px] px-2.5 sm:px-3.5 rounded-full border-[1.5px] border-[#165E3A] dark:border-[#C99E3A]/85 bg-[#FBF4DC] dark:bg-[#1C1826] shadow-[inset_0_0_0_1px_rgba(212,160,36,0.5)] hover:bg-[#F5E8BE] dark:hover:bg-[#252033] transition-colors flex flex-col items-center justify-center min-w-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#431060] dark:focus-visible:outline-[#F2C94C] cursor-pointer"
       >
-        <span className="text-[11.5px] sm:text-[13px] font-bold text-[#1D1824] dark:text-[#F5EEDB] leading-[1.15] truncate max-w-full">
+        <span className="text-[11px] sm:text-[12.5px] font-bold text-[#1D1824] dark:text-[#F5EEDB] leading-none truncate max-w-full">
           {surahLabel}
         </span>
-        <span className="text-[9.5px] sm:text-[10px] font-medium text-[#5A4E3F] dark:text-[#BFB39E] leading-[1.1] tabular-nums">
+        <span className="hidden sm:block text-[9px] font-medium text-[#5A4E3F] dark:text-[#BFB39E] leading-[1.1] tabular-nums mt-0.5">
           ({surahNumber})
         </span>
       </button>
 
-      <FinialKnot className="w-4 h-3 sm:w-6 sm:h-4 shrink-0 -mx-0.5" />
+      <FinialKnot className="w-3.5 h-2.5 sm:w-5 sm:h-3.5 shrink-0 -mx-0.5" />
 
       {/* Juz right cartouche */}
       <button
         type="button"
         onClick={onOpenJuz}
-        title="Pilih Juz"
-        className="relative flex-1 max-w-[108px] h-9 sm:h-[38px] px-2 rounded-full border-[1.5px] border-[#165E3A] dark:border-[#C99E3A]/75 bg-[#FBF4DC] dark:bg-[#1C1826] shadow-[inset_0_0_0_1.5px_rgba(212,160,36,0.45)] dark:shadow-[inset_0_0_0_1.5px_rgba(33,92,62,0.55)] hover:bg-[#F5E8BE] dark:hover:bg-[#252033] transition-colors flex flex-col items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#431060] dark:focus-visible:outline-[#F2C94C] cursor-pointer"
+        title={`Juz ${juzNumber} — pilih juz`}
+        className="relative flex-1 max-w-[96px] h-8 sm:h-[34px] px-2 rounded-full border-[1.5px] border-[#165E3A] dark:border-[#C99E3A]/75 bg-[#FBF4DC] dark:bg-[#1C1826] shadow-[inset_0_0_0_1px_rgba(212,160,36,0.4)] hover:bg-[#F5E8BE] dark:hover:bg-[#252033] transition-colors flex flex-col items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#431060] dark:focus-visible:outline-[#F2C94C] cursor-pointer"
       >
-        <span className="text-[11.5px] sm:text-xs font-bold text-[#1D1824] dark:text-[#F3EEE3] leading-none whitespace-nowrap tabular-nums">
+        <span className="text-[11px] sm:text-xs font-bold text-[#1D1824] dark:text-[#F3EEE3] leading-none whitespace-nowrap tabular-nums">
           Juz {juzNumber}
         </span>
       </button>
 
-      <WingFlourish className="hidden sm:block w-6 h-4 shrink-0 -scale-x-100" />
+      <WingFlourish className="hidden md:block w-5 h-3.5 shrink-0 -scale-x-100" />
     </div>
   );
 }
@@ -201,18 +201,18 @@ interface MushafFrameProps {
 
 export function MushafFrame({ pageNumber, onPageClick, overlay, children }: MushafFrameProps) {
   return (
-    <div className="relative flex-1 min-h-0 flex flex-col rounded-md bg-gradient-to-br from-[#F2C94C] via-[#D4A024] to-[#C28A17] dark:from-[#9F7822] dark:via-[#7E5D19] dark:to-[#634812] p-[2px] shadow-[0_4px_18px_rgba(44,28,10,0.1)] dark:shadow-[0_6px_22px_rgba(0,0,0,0.42)]">
-      {/* Emerald ornamental band */}
-      <div className="relative flex-1 min-h-0 flex flex-col rounded-[4px] border-[3px] sm:border-[4px] border-[#165E3A] dark:border-[#1E5438] bg-[#E8BE4A] dark:bg-[#8E6B1E] p-[2px] sm:p-[3px]">
+    <div className="relative flex-1 min-h-0 flex flex-col rounded-md bg-gradient-to-br from-[#F2C94C] via-[#D4A024] to-[#C28A17] dark:from-[#9F7822] dark:via-[#7E5D19] dark:to-[#634812] p-[1.5px] shadow-[0_4px_18px_rgba(44,28,10,0.1)] dark:shadow-[0_6px_22px_rgba(0,0,0,0.42)]">
+      {/* Slim emerald ornamental band maximizing inner reading box */}
+      <div className="relative flex-1 min-h-0 flex flex-col rounded-[4px] border-[2px] sm:border-[3px] border-[#165E3A] dark:border-[#1E5438] bg-[#E8BE4A] dark:bg-[#8E6B1E] p-[1.5px] sm:p-[2px]">
         {/* Inner fine emerald outline & parchment */}
-        <div className="relative flex-1 min-h-0 flex flex-col rounded-[2px] border-[1.5px] border-[#165E3A] dark:border-[#246644] bg-[#FFFDF7] dark:bg-[#17141E] p-[2px]">
-          <div className="relative flex-1 min-h-0 flex flex-col rounded-[1px] border border-[#D4A024]/65 dark:border-[#C99E3A]/35 overflow-hidden">
+        <div className="relative flex-1 min-h-0 flex flex-col rounded-[2px] border border-[#165E3A] dark:border-[#246644] bg-[#FFFDF7] dark:bg-[#17141E] p-[1px]">
+          <div className="relative flex-1 min-h-0 flex flex-col rounded-[1px] border border-[#D4A024]/60 dark:border-[#C99E3A]/35 overflow-hidden">
             {/* Subtle top diamond accent */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-[1px] left-1/2 -translate-x-1/2 z-10 bg-[#FFFDF7] dark:bg-[#17141E] px-1.5"
+              className="pointer-events-none absolute -top-[1px] left-1/2 -translate-x-1/2 z-10 bg-[#FFFDF7] dark:bg-[#17141E] px-1"
             >
-              <svg viewBox="0 0 16 10" className="w-3 h-2" fill="none">
+              <svg viewBox="0 0 16 10" className="w-2.5 h-1.5" fill="none">
                 <path
                   d="M8 0.8L14.5 5L8 9.2L1.5 5L8 0.8Z"
                   className="fill-[#F2C94C] dark:fill-[#C99E3A] stroke-[#165E3A] dark:stroke-[#246644]"
@@ -223,7 +223,7 @@ export function MushafFrame({ pageNumber, onPageClick, overlay, children }: Mush
 
             <div
               id="mushaf-scroll"
-              className="flex-1 min-h-0 overflow-y-auto thin-scroll px-3.5 sm:px-5 md:px-6 pt-2.5 sm:pt-3 pb-4 flex flex-col"
+              className="flex-1 min-h-0 overflow-y-auto thin-scroll px-3 sm:px-4 md:px-5 pt-2 pb-3.5 flex flex-col"
             >
               {children}
             </div>
@@ -232,25 +232,25 @@ export function MushafFrame({ pageNumber, onPageClick, overlay, children }: Mush
           </div>
         </div>
 
-        {/* Four illuminated corner medallions */}
-        <CornerMedallion className="pointer-events-none absolute -top-[5px] -left-[5px] w-5 h-5 sm:w-6 sm:h-6" />
-        <CornerMedallion className="pointer-events-none absolute -top-[5px] -right-[5px] w-5 h-5 sm:w-6 sm:h-6 rotate-90" />
-        <CornerMedallion className="pointer-events-none absolute -bottom-[5px] -right-[5px] w-5 h-5 sm:w-6 sm:h-6 rotate-180" />
-        <CornerMedallion className="pointer-events-none absolute -bottom-[5px] -left-[5px] w-5 h-5 sm:w-6 sm:h-6 -rotate-90" />
+        {/* Four compact illuminated corner medallions */}
+        <CornerMedallion className="pointer-events-none absolute -top-[4px] -left-[4px] w-4 h-4 sm:w-5 sm:h-5" />
+        <CornerMedallion className="pointer-events-none absolute -top-[4px] -right-[4px] w-4 h-4 sm:w-5 sm:h-5 rotate-90" />
+        <CornerMedallion className="pointer-events-none absolute -bottom-[4px] -right-[4px] w-4 h-4 sm:w-5 sm:h-5 rotate-180" />
+        <CornerMedallion className="pointer-events-none absolute -bottom-[4px] -left-[4px] w-4 h-4 sm:w-5 sm:h-5 -rotate-90" />
       </div>
 
       {/* Bottom center page number medallion */}
-      <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 z-10 flex items-center">
-        <WingFlourish className="w-5 h-3 -mr-1.5" />
+      <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center">
+        <WingFlourish className="w-4 h-2.5 -mr-1" />
         <button
           type="button"
           onClick={onPageClick}
           title={`Halaman ${pageNumber} — klik untuk berpindah halaman`}
-          className="relative min-w-[38px] h-5 sm:h-[22px] px-2.5 rounded-full border-[1.5px] border-[#165E3A] dark:border-[#C99E3A] bg-[#FBF4DC] dark:bg-[#1E1A2A] shadow-[inset_0_0_0_1px_rgba(212,160,36,0.65)] flex items-center justify-center text-[11px] font-bold text-[#1D1824] dark:text-[#F5EEDB] tabular-nums hover:bg-[#F3E4B5] dark:hover:bg-[#2A243A] transition-colors cursor-pointer"
+          className="relative min-w-[34px] h-[19px] sm:h-5 px-2 rounded-full border-[1.5px] border-[#165E3A] dark:border-[#C99E3A] bg-[#FBF4DC] dark:bg-[#1E1A2A] shadow-[inset_0_0_0_1px_rgba(212,160,36,0.65)] flex items-center justify-center text-[10.5px] font-bold text-[#1D1824] dark:text-[#F5EEDB] tabular-nums hover:bg-[#F3E4B5] dark:hover:bg-[#2A243A] transition-colors cursor-pointer"
         >
           {pageNumber}
         </button>
-        <WingFlourish className="w-5 h-3 -ml-1.5 -scale-x-100" />
+        <WingFlourish className="w-4 h-2.5 -ml-1 -scale-x-100" />
       </div>
     </div>
   );

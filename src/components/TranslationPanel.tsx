@@ -42,7 +42,7 @@ export function TranslationPanel({
       aria-label="Terjemahan Bahasa Indonesia"
       className="h-full min-h-0 rounded-lg border border-[#D9C49D] dark:border-[#302940] bg-[#FFFDF7] dark:bg-[#17141E] flex flex-col overflow-hidden"
     >
-      <div className="px-3 py-2 border-b border-[#EBDDBB] dark:border-[#292338] bg-[#FBF4E3] dark:bg-[#1C1826] flex items-center justify-between gap-2 shrink-0 h-9 sm:h-[38px]">
+      <div className="px-3 py-1.5 border-b border-[#EBDDBB] dark:border-[#292338] bg-[#FBF4E3] dark:bg-[#1C1826] flex items-center justify-between gap-2 shrink-0 h-8 sm:h-[34px]">
         <div className="flex items-baseline gap-1.5 min-w-0">
           <h2 className="text-xs font-bold text-[#1D1824] dark:text-[#F3EEE3] truncate">
             Terjemahan Indonesia

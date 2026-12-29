@@ -1,11 +1,16 @@
-import { ArrowRight, BookOpen, Trash2, X } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, Trash2, X } from 'lucide-react';
+import { TOTAL_PAGES } from '../data/constants';
 import type { Bookmark, LastRead } from '../types/quran';
 
 interface BookmarkDrawerProps {
   open: boolean;
   lastRead: LastRead | null;
   bookmarks: Bookmark[];
+  completedPagesCount: number;
+  khatamPercent: number;
   onJumpToPage: (pageNumber: number, verseKey?: string) => void;
+  onOpenHistory: () => void;
+  onOpenDoaKhatam: () => void;
   onRemoveBookmark: (verseKey: string) => void;
   onClose: () => void;
 }
@@ -14,7 +19,11 @@ export function BookmarkDrawer({
   open,
   lastRead,
   bookmarks,
+  completedPagesCount,
+  khatamPercent,
   onJumpToPage,
+  onOpenHistory,
+  onOpenDoaKhatam,
   onRemoveBookmark,
   onClose,
 }: BookmarkDrawerProps) {
@@ -80,6 +89,42 @@ export function BookmarkDrawer({
                 Posisi bacaan Anda akan tersimpan otomatis saat berpindah halaman.
               </p>
             )}
+          </section>
+
+          {/* Compact Khatam progress link */}
+          <section>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                if (completedPagesCount >= TOTAL_PAGES) {
+                  onOpenDoaKhatam();
+                } else {
+                  onOpenHistory();
+                }
+              }}
+              className="w-full text-left p-3 rounded-xl border border-[#DCCBA6] dark:border-[#2E273E] bg-[#FBF4E3]/70 dark:bg-[#191523] hover:bg-[#F3E4BE] dark:hover:bg-[#241E32] transition-colors cursor-pointer space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#431060] dark:text-[#E6C15A]">
+                  <Award className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {completedPagesCount >= TOTAL_PAGES
+                      ? 'Khatam 100% · Baca Doa'
+                      : 'Progres Khatam & Riwayat'}
+                  </span>
+                </span>
+                <span className="text-[11px] font-bold text-[#165E3A] dark:text-[#4ADE80] tabular-nums">
+                  {khatamPercent}% · {completedPagesCount}/{TOTAL_PAGES} hal.
+                </span>
+              </div>
+              <progress
+                value={completedPagesCount}
+                max={TOTAL_PAGES}
+                aria-label="Progres khatam Al-Qur'an"
+                className="khatam-progress w-full h-1.5 block"
+              />
+            </button>
           </section>
 
           {/* Saved bookmarks */}

@@ -1,4 +1,4 @@
-# EL ARJAWY AL-QURAN TAJWID
+# elArjawy Qur'an Tajwid
 
 Aplikasi Al-Qur'an tajwid berwarna yang ringan, lengkap dengan terjemahan bahasa Indonesia (Kemenag RI), audio murottal per ayat (5 qari), mode gelap untuk kenyamanan membaca malam hari, pencarian ayat cepat, penanda ayat, dan tata letak ringkas satu layar.
 

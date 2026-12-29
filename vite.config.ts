@@ -23,8 +23,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'EL ARJAWY AL-QURAN TAJWID',
-          short_name: 'El Arjawy',
+          name: "elArjawy Qur'an Tajwid",
+          short_name: 'elArjawy',
           description:
             "Aplikasi Al-Qur'an tajwid berwarna yang ringan, lengkap dengan terjemahan bahasa Indonesia, audio murottal per ayat, mode gelap, dan pencarian ayat cepat.",
           lang: 'id',

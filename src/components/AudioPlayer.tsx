@@ -159,7 +159,7 @@ export function AudioPlayer({
         </>
       )}
 
-      <div className="max-w-[1280px] mx-auto h-[50px] sm:h-[52px] px-2.5 sm:px-4 flex items-center gap-2 sm:gap-3.5">
+      <div className="max-w-[1440px] mx-auto h-[46px] sm:h-[48px] px-2 sm:px-3.5 flex items-center gap-2 sm:gap-3">
         {/* Left: Transport controls */}
         <div className="flex items-center gap-0.5 shrink-0">
           <button

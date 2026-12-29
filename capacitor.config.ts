@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.elarjawy.qurantajwid',
-  appName: 'EL ARJAWY AL-QURAN TAJWID',
+  appName: "elArjawy Qur'an Tajwid",
   webDir: 'dist',
   backgroundColor: '#431060',
   server: {

@@ -1,10 +1,13 @@
 import React, { useMemo } from 'react';
 import {
+  Award,
   Bookmark,
   BookmarkCheck,
   Check,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  CircleCheck,
   Copy,
   Pause,
   Play,
@@ -52,12 +55,18 @@ interface MushafViewProps {
   isPlaying: boolean;
   bookmarkedKeys: Set<string>;
   copiedVerseKey: string | null;
+  isPageCompleted: boolean;
+  completedPagesCount: number;
+  khatamPercent: number;
   onRetry: () => void;
   onPrevPage: () => void;
   onNextPage: () => void;
   onOpenJuz: () => void;
   onOpenSurah: () => void;
   onOpenPage: () => void;
+  onOpenHistory: () => void;
+  onOpenDoaKhatam: () => void;
+  onTogglePageCompleted: () => void;
   onSelectVerse: (verse: Verse | null) => void;
   onPlayVerse: (verse: Verse) => void;
   onToggleBookmark: (verse: Verse) => void;
@@ -83,12 +92,18 @@ export function MushafView({
   isPlaying,
   bookmarkedKeys,
   copiedVerseKey,
+  isPageCompleted,
+  completedPagesCount,
+  khatamPercent,
   onRetry,
   onPrevPage,
   onNextPage,
   onOpenJuz,
   onOpenSurah,
   onOpenPage,
+  onOpenHistory,
+  onOpenDoaKhatam,
+  onTogglePageCompleted,
   onSelectVerse,
   onPlayVerse,
   onToggleBookmark,
@@ -230,19 +245,71 @@ export function MushafView({
 
   return (
     <div className="relative flex-1 min-h-0 flex flex-col">
-      {/* Three-part emerald & gold header cartouche */}
-      <MushafHeaderCartouche
-        juzNumber={juzNumber}
-        surahLabel={surahLabel}
-        surahNumber={surahNumber}
-        pageNumber={pageNumber}
-        sheetLabel={sheetLabel}
-        onOpenJuz={onOpenJuz}
-        onOpenSurah={onOpenSurah}
-        onOpenPage={onOpenPage}
-      />
+      {/* Compact single row: icon-only Khatam button + cartouche + icon-only Tandai Selesai button */}
+      <div className="mb-1 flex items-center justify-between gap-1 shrink-0">
+        <button
+          type="button"
+          onClick={completedPagesCount >= TOTAL_PAGES ? onOpenDoaKhatam : onOpenHistory}
+          aria-label={
+            completedPagesCount >= TOTAL_PAGES
+              ? 'Baca Doa Khatam Al-Qur’an'
+              : `Progres khatam ${khatamPercent}% (${completedPagesCount}/${TOTAL_PAGES} hal.)`
+          }
+          title={
+            completedPagesCount >= TOTAL_PAGES
+              ? '100% Khatam — Baca Doa Khatam'
+              : `Khatam ${khatamPercent}% · ${completedPagesCount}/${TOTAL_PAGES} hal.`
+          }
+          className={`w-8 h-8 sm:w-[34px] sm:h-[34px] rounded-full border-[1.5px] flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#431060] dark:focus-visible:outline-[#F2C94C] ${
+            completedPagesCount >= TOTAL_PAGES
+              ? 'bg-[#431060] border-[#F2C94C] text-[#F2C94C] dark:bg-[#D6AE4B] dark:border-[#FFF7DB] dark:text-[#17141E]'
+              : 'bg-[#FBF4DC] border-[#165E3A]/60 text-[#431060] hover:bg-[#F5E8BE] dark:bg-[#1C1826] dark:border-[#C99E3A]/55 dark:text-[#E6C15A] dark:hover:bg-[#252033]'
+          }`}
+        >
+          <Award className="w-4 h-4" />
+        </button>
 
-      {/* Frame with floating side prev/next page arrows */}
+        <MushafHeaderCartouche
+          juzNumber={juzNumber}
+          surahLabel={surahLabel}
+          surahNumber={surahNumber}
+          pageNumber={pageNumber}
+          sheetLabel={sheetLabel}
+          onOpenJuz={onOpenJuz}
+          onOpenSurah={onOpenSurah}
+          onOpenPage={onOpenPage}
+        />
+
+        <button
+          type="button"
+          onClick={onTogglePageCompleted}
+          disabled={loading || verses.length === 0}
+          aria-pressed={isPageCompleted}
+          aria-label={
+            isPageCompleted
+              ? `Batalkan tanda selesai halaman ${pageNumber}`
+              : `Tandai halaman ${pageNumber} selesai dibaca`
+          }
+          title={
+            isPageCompleted
+              ? `Halaman ${pageNumber} sudah dibaca`
+              : `Tandai halaman ${pageNumber} selesai dibaca`
+          }
+          className={`w-8 h-8 sm:w-[34px] sm:h-[34px] rounded-full border-[1.5px] flex items-center justify-center shrink-0 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#431060] dark:focus-visible:outline-[#F2C94C] ${
+            isPageCompleted
+              ? 'bg-[#165E3A] border-[#165E3A] text-white dark:bg-[#1F6E47] dark:border-[#4ADE80]/70 dark:text-[#ECFDF5]'
+              : 'bg-[#FBF4DC] border-[#165E3A]/60 text-[#165E3A] hover:bg-[#F5E8BE] dark:bg-[#1C1826] dark:border-[#C99E3A]/55 dark:text-[#E6C15A] dark:hover:bg-[#252033]'
+          }`}
+        >
+          {isPageCompleted ? (
+            <CheckCircle2 className="w-4 h-4" />
+          ) : (
+            <CircleCheck className="w-4 h-4" />
+          )}
+        </button>
+      </div>
+
+      {/* Frame with compact floating side prev/next page arrows */}
       <div className="relative flex-1 min-h-0 flex flex-col">
         {/* Left arrow = next page (authentic RTL Mushaf turning) */}
         <button
@@ -251,9 +318,9 @@ export function MushafView({
           disabled={pageNumber >= TOTAL_PAGES}
           aria-label="Halaman berikutnya"
           title="Halaman berikutnya (←)"
-          className="absolute -left-2 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#431060]/88 hover:bg-[#431060] dark:bg-[#2F1642]/90 dark:hover:bg-[#3F1F58] text-white border border-white/25 dark:border-[#D6AE4B]/40 shadow-md flex items-center justify-center transition-all disabled:opacity-25 disabled:cursor-not-allowed active:scale-95 focus-visible:outline-2 focus-visible:outline-[#F2C94C] cursor-pointer"
+          className="absolute -left-1.5 sm:-left-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#431060]/85 hover:bg-[#431060] dark:bg-[#2F1642]/90 dark:hover:bg-[#3F1F58] text-white border border-white/25 dark:border-[#D6AE4B]/40 shadow-md flex items-center justify-center transition-all disabled:opacity-20 disabled:cursor-not-allowed active:scale-95 focus-visible:outline-2 focus-visible:outline-[#F2C94C] cursor-pointer"
         >
-          <ChevronLeft className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+          <ChevronLeft className="w-4 h-4" />
         </button>
 
         {/* Right arrow = previous page (authentic RTL Mushaf turning) */}
@@ -263,9 +330,9 @@ export function MushafView({
           disabled={pageNumber <= 1}
           aria-label="Halaman sebelumnya"
           title="Halaman sebelumnya (→)"
-          className="absolute -right-2 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#431060]/88 hover:bg-[#431060] dark:bg-[#2F1642]/90 dark:hover:bg-[#3F1F58] text-white border border-white/25 dark:border-[#D6AE4B]/40 shadow-md flex items-center justify-center transition-all disabled:opacity-25 disabled:cursor-not-allowed active:scale-95 focus-visible:outline-2 focus-visible:outline-[#F2C94C] cursor-pointer"
+          className="absolute -right-1.5 sm:-right-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#431060]/85 hover:bg-[#431060] dark:bg-[#2F1642]/90 dark:hover:bg-[#3F1F58] text-white border border-white/25 dark:border-[#D6AE4B]/40 shadow-md flex items-center justify-center transition-all disabled:opacity-20 disabled:cursor-not-allowed active:scale-95 focus-visible:outline-2 focus-visible:outline-[#F2C94C] cursor-pointer"
         >
-          <ChevronRight className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+          <ChevronRight className="w-4 h-4" />
         </button>
 
         <MushafFrame pageNumber={pageNumber} onPageClick={onOpenPage} overlay={selectedOverlay}>

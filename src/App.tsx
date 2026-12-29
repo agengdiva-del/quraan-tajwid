@@ -1,16 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, List, Moon, Sun } from 'lucide-react';
 import { AudioPlayer } from './components/AudioPlayer';
 import { BookmarkDrawer } from './components/BookmarkDrawer';
+import { KhatamModal } from './components/KhatamModal';
 import { MushafView } from './components/MushafView';
 import { NavigationDrawer } from './components/NavigationDrawer';
 import { SearchModal } from './components/SearchModal';
 import { SettingsDrawer } from './components/SettingsDrawer';
+import { SplashScreen } from './components/SplashScreen';
 import { TajweedLegend } from './components/TajweedLegend';
 import { TopBar } from './components/TopBar';
 import { TranslationPanel } from './components/TranslationPanel';
 import { OfflineNotice } from './components/PWAWidgets';
-import { DEFAULT_SETTINGS, TOTAL_PAGES } from './data/constants';
+import { DEFAULT_SETTINGS, MAX_READING_HISTORY, TOTAL_PAGES } from './data/constants';
 import {
   buildAudioUrl,
   clearPageCache,
@@ -20,56 +21,100 @@ import {
   getPageFromCacheSync,
   prefetchAdjacentPages,
 } from './services/quranApi';
+import {
+  enableNativeMirror,
+  isValidPageNumber,
+  readPreferenceBackup,
+  readStorageSync,
+  writeStorage,
+  STORAGE_KEYS,
+} from './services/storage';
 import type {
   Bookmark,
   Chapter,
+  KhatamState,
   LastRead,
   NavTab,
   ReaderSettings,
+  ReadingHistoryItem,
   RepeatMode,
   TajweedCategory,
   Verse,
+  ViewMode,
 } from './types/quran';
 
-const SETTINGS_KEY = 'elarjawy_settings_v1';
-const BOOKMARKS_KEY = 'elarjawy_bookmarks_v1';
-const LAST_READ_KEY = 'elarjawy_last_read_v1';
+const DEFAULT_KHATAM: KhatamState = {
+  round: 1,
+  completedPages: [],
+  completedDates: [],
+};
+
+function sanitizeKhatam(raw: unknown): KhatamState {
+  if (!raw || typeof raw !== 'object') return DEFAULT_KHATAM;
+  const candidate = raw as Partial<KhatamState>;
+  const round =
+    typeof candidate.round === 'number' && Number.isInteger(candidate.round) && candidate.round >= 1
+      ? candidate.round
+      : 1;
+  const uniquePages = Array.isArray(candidate.completedPages)
+    ? Array.from(new Set(candidate.completedPages.filter(isValidPageNumber)))
+    : [];
+  const completedDates = Array.isArray(candidate.completedDates)
+    ? candidate.completedDates.filter(
+        (item) =>
+          item &&
+          typeof item.round === 'number' &&
+          typeof item.completedAt === 'number' &&
+          typeof item.totalPages === 'number'
+      )
+    : [];
+  return { round, completedPages: uniquePages, completedDates };
+}
+
+function sanitizeHistory(raw: unknown): ReadingHistoryItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (item): item is ReadingHistoryItem =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        isValidPageNumber((item as ReadingHistoryItem).pageNumber) &&
+        typeof (item as ReadingHistoryItem).verseKey === 'string' &&
+        typeof (item as ReadingHistoryItem).visitedAt === 'number'
+    )
+    .slice(0, MAX_READING_HISTORY);
+}
 
 function loadSettings(): ReaderSettings {
-  try {
-    const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<ReaderSettings>) };
-  } catch {
-    return DEFAULT_SETTINGS;
-  }
+  const saved = readStorageSync<Partial<ReaderSettings> | null>(STORAGE_KEYS.settings, null);
+  return saved ? { ...DEFAULT_SETTINGS, ...saved } : DEFAULT_SETTINGS;
 }
 
 function loadBookmarks(): Bookmark[] {
-  try {
-    const raw = localStorage.getItem(BOOKMARKS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as Bookmark[]) : [];
-  } catch {
-    return [];
-  }
+  const saved = readStorageSync<unknown>(STORAGE_KEYS.bookmarks, []);
+  return Array.isArray(saved) ? (saved as Bookmark[]) : [];
 }
 
 function loadLastRead(): LastRead | null {
-  try {
-    const raw = localStorage.getItem(LAST_READ_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as LastRead;
-  } catch {
-    return null;
-  }
+  const saved = readStorageSync<LastRead | null>(STORAGE_KEYS.lastRead, null);
+  return saved && isValidPageNumber(saved.pageNumber) ? saved : null;
+}
+
+function loadHistory(): ReadingHistoryItem[] {
+  return sanitizeHistory(readStorageSync<unknown>(STORAGE_KEYS.history, []));
+}
+
+function loadKhatam(): KhatamState {
+  return sanitizeKhatam(readStorageSync<unknown>(STORAGE_KEYS.khatam, DEFAULT_KHATAM));
 }
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
   const [settings, setSettings] = useState<ReaderSettings>(loadSettings);
   const [bookmarks, setBookmarks] = useState<Bookmark[]>(loadBookmarks);
   const [lastRead, setLastRead] = useState<LastRead | null>(loadLastRead);
+  const [readingHistory, setReadingHistory] = useState<ReadingHistoryItem[]>(loadHistory);
+  const [khatam, setKhatam] = useState<KhatamState>(loadKhatam);
   const [chapters, setChapters] = useState<Chapter[]>([]);
 
   const initialPage = lastRead?.pageNumber ?? 1;
@@ -93,6 +138,7 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [bookmarksOpen, setBookmarksOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [khatamModalOpen, setKhatamModalOpen] = useState(false);
   const [cachedPageCount, setCachedPageCount] = useState<number>(() => getCachedPageCount());
 
   // Audio engine state
@@ -120,23 +166,60 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
+  // Restore Capacitor Preferences backup on native Android APK startup
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const [prefSettings, prefBookmarks, prefLastRead, prefHistory, prefKhatam] =
+        await Promise.all([
+          readPreferenceBackup<Partial<ReaderSettings>>(STORAGE_KEYS.settings),
+          readPreferenceBackup<unknown>(STORAGE_KEYS.bookmarks),
+          readPreferenceBackup<LastRead>(STORAGE_KEYS.lastRead),
+          readPreferenceBackup<unknown>(STORAGE_KEYS.history),
+          readPreferenceBackup<unknown>(STORAGE_KEYS.khatam),
+        ]);
+      enableNativeMirror();
+      if (!active) return;
+
+      if (prefSettings) {
+        setSettings({ ...DEFAULT_SETTINGS, ...prefSettings });
+      }
+      if (Array.isArray(prefBookmarks)) {
+        setBookmarks(prefBookmarks as Bookmark[]);
+      }
+      if (prefLastRead && isValidPageNumber(prefLastRead.pageNumber)) {
+        setLastRead(prefLastRead);
+        setPageNumber(prefLastRead.pageNumber);
+      }
+      if (prefHistory) {
+        setReadingHistory(sanitizeHistory(prefHistory));
+      }
+      if (prefKhatam) {
+        setKhatam(sanitizeKhatam(prefKhatam));
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Sync dark mode class on <html> and persist settings
   useEffect(() => {
     document.documentElement.classList.toggle('dark', settings.theme === 'dark');
-    try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-    } catch {
-      // Ignore
-    }
+    writeStorage(STORAGE_KEYS.settings, settings);
   }, [settings]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
-    } catch {
-      // Ignore
-    }
+    writeStorage(STORAGE_KEYS.bookmarks, bookmarks);
   }, [bookmarks]);
+
+  useEffect(() => {
+    writeStorage(STORAGE_KEYS.history, readingHistory);
+  }, [readingHistory]);
+
+  useEffect(() => {
+    writeStorage(STORAGE_KEYS.khatam, khatam);
+  }, [khatam]);
 
   const updateSettings = useCallback((patch: Partial<ReaderSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -167,6 +250,15 @@ export default function App() {
     () => new Set(bookmarks.map((b) => b.verseKey)),
     [bookmarks]
   );
+
+  const completedPagesSet = useMemo(
+    () => new Set(khatam.completedPages),
+    [khatam.completedPages]
+  );
+  const completedPagesCount = completedPagesSet.size;
+  const khatamPercent = Math.min(100, Math.round((completedPagesCount / TOTAL_PAGES) * 100));
+  const isPageCompleted = completedPagesSet.has(pageNumber);
+  const isKhatamComplete = completedPagesCount >= TOTAL_PAGES;
 
   // Play a specific verse key
   const startPlayingVerse = useCallback(
@@ -244,28 +336,44 @@ export default function App() {
     };
   }, [pageNumber, reloadNonce, startPlayingVerse]);
 
-  // Save last read when page verses load or active ayah changes
+  // Save last read & record automatic reading history when page loads or active ayah/mode changes
   useEffect(() => {
     if (verses.length === 0) return;
     const focus =
       verses.find((v) => v.verse_key === (playingVerseKey ?? selectedVerseKey)) ?? verses[0];
     const ch = chaptersMap.get(focus.chapter_id);
+    const chapterName = ch?.name_simple ?? `Surah ${focus.chapter_id}`;
+    const now = Date.now();
+
     const next: LastRead = {
       pageNumber,
       chapterId: focus.chapter_id,
-      chapterName: ch?.name_simple ?? `Surah ${focus.chapter_id}`,
+      chapterName,
       verseKey: focus.verse_key,
       verseNumber: focus.verse_number,
       juzNumber: focus.juz_number,
-      updatedAt: Date.now(),
+      viewMode: settings.viewMode,
+      updatedAt: now,
     };
     setLastRead(next);
-    try {
-      localStorage.setItem(LAST_READ_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore
-    }
-  }, [verses, pageNumber, chaptersMap, playingVerseKey, selectedVerseKey]);
+    writeStorage(STORAGE_KEYS.lastRead, next);
+
+    setReadingHistory((prev) => {
+      const entry: ReadingHistoryItem = {
+        id: `${pageNumber}`,
+        pageNumber,
+        chapterId: focus.chapter_id,
+        chapterName,
+        verseKey: focus.verse_key,
+        verseNumber: focus.verse_number,
+        juzNumber: focus.juz_number,
+        viewMode: settings.viewMode,
+        visitedAt: now,
+      };
+      const filtered = prev.filter((item) => item.pageNumber !== pageNumber);
+      return [entry, ...filtered].slice(0, MAX_READING_HISTORY);
+    });
+  }, [verses, pageNumber, chaptersMap, playingVerseKey, selectedVerseKey, settings.viewMode]);
 
   // Scroll to target verse when navigating from search/bookmarks/surah list
   useEffect(() => {
@@ -390,9 +498,12 @@ export default function App() {
   }, [showToast]);
 
   const navigateToPage = useCallback(
-    (targetPage: number, targetVerseKey?: string) => {
+    (targetPage: number, targetVerseKey?: string, targetViewMode?: ViewMode) => {
       const clamped = Math.max(1, Math.min(TOTAL_PAGES, targetPage));
       autoPlayFirstOnLoadRef.current = false;
+      if (targetViewMode && targetViewMode !== settings.viewMode) {
+        updateSettings({ viewMode: targetViewMode });
+      }
       if (clamped !== pageNumber) {
         stopAudio();
         setPlayingVerseKey(null);
@@ -411,8 +522,59 @@ export default function App() {
         setPendingScrollKey(targetVerseKey);
       }
     },
-    [pageNumber, stopAudio]
+    [pageNumber, stopAudio, settings.viewMode, updateSettings]
   );
+
+  const handleTogglePageCompleted = useCallback(
+    (targetPage: number) => {
+      if (!isValidPageNumber(targetPage)) return;
+      setKhatam((prev) => {
+        const exists = prev.completedPages.includes(targetPage);
+        if (exists) {
+          showToast(`Tanda selesai halaman ${targetPage} dibatalkan`);
+          return {
+            ...prev,
+            completedPages: prev.completedPages.filter((p) => p !== targetPage),
+          };
+        }
+        const nextPages = [...prev.completedPages, targetPage].sort((a, b) => a - b);
+        const reachedAll = nextPages.length >= TOTAL_PAGES;
+        if (reachedAll) {
+          const alreadyRecorded = prev.completedDates.some((d) => d.round === prev.round);
+          const nextDates = alreadyRecorded
+            ? prev.completedDates
+            : [
+                { round: prev.round, completedAt: Date.now(), totalPages: TOTAL_PAGES },
+                ...prev.completedDates,
+              ];
+          window.setTimeout(() => setKhatamModalOpen(true), 220);
+          showToast(`Alhamdulillah! Khatam putaran ke-${prev.round} selesai`);
+          return { ...prev, completedPages: nextPages, completedDates: nextDates };
+        }
+        const pct = Math.round((nextPages.length / TOTAL_PAGES) * 100);
+        showToast(`Halaman ${targetPage} selesai (${pct}% · ${nextPages.length}/${TOTAL_PAGES})`);
+        return { ...prev, completedPages: nextPages };
+      });
+    },
+    [showToast]
+  );
+
+  const handleResetKhatam = useCallback(() => {
+    setKhatam((prev) => {
+      const nextRound = prev.completedPages.length > 0 ? prev.round + 1 : prev.round;
+      showToast(`Progres khatam direset · Putaran ke-${nextRound} dimulai`);
+      return {
+        round: nextRound,
+        completedPages: [],
+        completedDates: prev.completedDates,
+      };
+    });
+  }, [showToast]);
+
+  const handleClearHistory = useCallback(() => {
+    setReadingHistory([]);
+    showToast('Riwayat bacaan dibersihkan');
+  }, [showToast]);
 
   const handleTogglePlay = useCallback(() => {
     const audio = audioRef.current;
@@ -574,6 +736,7 @@ export default function App() {
         setNavOpen(false);
         setBookmarksOpen(false);
         setSettingsOpen(false);
+        setKhatamModalOpen(false);
         return;
       }
 
@@ -583,7 +746,16 @@ export default function App() {
         return;
       }
 
-      if (inInput || searchOpen || navOpen || bookmarksOpen || settingsOpen) return;
+      if (
+        inInput ||
+        showSplash ||
+        searchOpen ||
+        navOpen ||
+        bookmarksOpen ||
+        settingsOpen ||
+        khatamModalOpen
+      )
+        return;
 
       if (e.key === '/') {
         e.preventDefault();
@@ -596,7 +768,16 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [pageNumber, navigateToPage, searchOpen, navOpen, bookmarksOpen, settingsOpen]);
+  }, [
+    pageNumber,
+    navigateToPage,
+    showSplash,
+    searchOpen,
+    navOpen,
+    bookmarksOpen,
+    settingsOpen,
+    khatamModalOpen,
+  ]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
@@ -676,73 +857,20 @@ export default function App() {
       <OfflineNotice />
 
       <main
-        className="flex-1 min-h-0 flex flex-col w-full max-w-[1280px] mx-auto px-2.5 sm:px-5 py-1.5 sm:py-2 overflow-hidden"
+        className="flex-1 min-h-0 flex flex-col w-full max-w-[1440px] mx-auto px-1.5 sm:px-3 py-1 sm:py-1.5 overflow-hidden"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Compact mobile-only switcher (desktop switcher lives in TopBar) */}
-        <div className="flex md:hidden items-center justify-between gap-2 mb-1.5 shrink-0">
-          <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#EAE0C5] dark:bg-[#1B1726] border border-[#DCCBA6] dark:border-[#2C253B]">
-            <button
-              type="button"
-              onClick={() => updateSettings({ viewMode: 'mushaf' })}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                settings.viewMode === 'mushaf'
-                  ? 'bg-[#431060] text-white dark:bg-[#D6AE4B] dark:text-[#17141E]'
-                  : 'text-[#4A3E31] dark:text-[#C5BCAE]'
-              }`}
-            >
-              <BookOpen className="w-3 h-3" />
-              <span>Mushaf</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => updateSettings({ viewMode: 'per-ayat' })}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                settings.viewMode === 'per-ayat'
-                  ? 'bg-[#431060] text-white dark:bg-[#D6AE4B] dark:text-[#17141E]'
-                  : 'text-[#4A3E31] dark:text-[#C5BCAE]'
-              }`}
-            >
-              <List className="w-3 h-3" />
-              <span>Per Ayat</span>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() =>
-              updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })
-            }
-            aria-label={
-              settings.theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'
-            }
-            className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#D9C49D] dark:border-[#2E273E] bg-[#FBF4E3] dark:bg-[#1B1726] text-[11px] font-semibold text-[#3C3124] dark:text-[#DFD7C8] cursor-pointer whitespace-nowrap"
-          >
-            {settings.theme === 'dark' ? (
-              <>
-                <Sun className="w-3.5 h-3.5 text-[#E6C15A]" />
-                <span>Terang</span>
-              </>
-            ) : (
-              <>
-                <Moon className="w-3.5 h-3.5 text-[#431060]" />
-                <span>Gelap</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* Single-screen reading spread: Translation (left) & Mushaf Arabic (right) */}
+        {/* Single-screen reading spread: Translation (left) & larger Mushaf Arabic (right) */}
         <div
           className={
             showTwoColumnDesktop
-              ? 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 grid-rows-[minmax(0,1fr)] gap-3 lg:gap-5 xl:gap-6'
-              : 'flex-1 min-h-0 flex flex-col max-w-[740px] mx-auto w-full'
+              ? 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 grid-rows-[minmax(0,1fr)] gap-2.5 lg:gap-4'
+              : 'flex-1 min-h-0 flex flex-col max-w-[920px] mx-auto w-full'
           }
         >
           {showTwoColumnDesktop && (
-            <div className="hidden lg:flex lg:col-span-5 min-h-0 flex-col">
+            <div className="hidden lg:flex lg:col-span-4 min-h-0 flex-col">
               <TranslationPanel
                 pageNumber={pageNumber}
                 verses={verses}
@@ -770,7 +898,7 @@ export default function App() {
 
           <div
             className={`min-h-0 flex flex-col ${
-              showTwoColumnDesktop ? 'lg:col-span-7' : 'flex-1'
+              showTwoColumnDesktop ? 'lg:col-span-8' : 'flex-1'
             }`}
           >
             <MushafView
@@ -790,12 +918,18 @@ export default function App() {
               isPlaying={isPlaying}
               bookmarkedKeys={bookmarkedKeys}
               copiedVerseKey={copiedVerseKey}
+              isPageCompleted={isPageCompleted}
+              completedPagesCount={completedPagesCount}
+              khatamPercent={khatamPercent}
               onRetry={() => setReloadNonce((n) => n + 1)}
               onPrevPage={() => navigateToPage(pageNumber - 1)}
               onNextPage={() => navigateToPage(pageNumber + 1)}
               onOpenJuz={() => openNavAt('juz')}
               onOpenSurah={() => openNavAt('surah')}
               onOpenPage={() => openNavAt('halaman')}
+              onOpenHistory={() => openNavAt('riwayat')}
+              onOpenDoaKhatam={() => setKhatamModalOpen(true)}
+              onTogglePageCompleted={() => handleTogglePageCompleted(pageNumber)}
               onSelectVerse={handleSelectVerse}
               onPlayVerse={handlePlayVerse}
               onToggleBookmark={handleToggleBookmark}
@@ -845,8 +979,15 @@ export default function App() {
         currentPage={pageNumber}
         currentChapterId={currentChapterId}
         currentJuz={currentJuz}
+        lastRead={lastRead}
+        history={readingHistory}
+        khatam={khatam}
         onChangeTab={setNavTab}
         onSelectPage={navigateToPage}
+        onTogglePageCompleted={handleTogglePageCompleted}
+        onResetKhatam={handleResetKhatam}
+        onClearHistory={handleClearHistory}
+        onOpenDoaKhatam={() => setKhatamModalOpen(true)}
         onClose={() => setNavOpen(false)}
       />
 
@@ -862,12 +1003,26 @@ export default function App() {
         open={bookmarksOpen}
         lastRead={lastRead}
         bookmarks={bookmarks}
+        completedPagesCount={completedPagesCount}
+        khatamPercent={khatamPercent}
         onJumpToPage={navigateToPage}
+        onOpenHistory={() => openNavAt('riwayat')}
+        onOpenDoaKhatam={() => setKhatamModalOpen(true)}
         onRemoveBookmark={(key) => {
           setBookmarks((prev) => prev.filter((b) => b.verseKey !== key));
           showToast('Penanda dihapus');
         }}
         onClose={() => setBookmarksOpen(false)}
+      />
+
+      <KhatamModal
+        open={khatamModalOpen}
+        round={khatam.round}
+        isCompleteNow={isKhatamComplete}
+        latestCompletion={khatam.completedDates[0] ?? null}
+        onResetKhatam={handleResetKhatam}
+        onClose={() => setKhatamModalOpen(false)}
+        onNotify={showToast}
       />
 
       <SettingsDrawer
@@ -902,6 +1057,8 @@ export default function App() {
           {toast}
         </div>
       )}
+
+      {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}
     </div>
   );
 }

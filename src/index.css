@@ -213,6 +213,70 @@
   scrollbar-color: rgba(214, 174, 75, 0.28) transparent;
 }
 
+/* Initial splash screen gentle entrance & gold progress bar */
+@keyframes splashEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes splashBar {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.splash-enter {
+  animation: splashEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.splash-bar {
+  animation: splashBar 1.25s ease-out forwards;
+}
+
+/* Semantic Khatam progress bar without inline width styles */
+.khatam-progress {
+  -webkit-appearance: none;
+  appearance: none;
+  border: none;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: rgba(67, 16, 96, 0.14);
+}
+.dark .khatam-progress {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+.khatam-progress::-webkit-progress-bar {
+  background-color: rgba(67, 16, 96, 0.14);
+  border-radius: 9999px;
+}
+.dark .khatam-progress::-webkit-progress-bar {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+.khatam-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #165E3A 0%, #248F59 60%, #D4A024 100%);
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+.dark .khatam-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #2FA36B 0%, #4ADE80 55%, #F2C94C 100%);
+}
+.khatam-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #165E3A 0%, #248F59 60%, #D4A024 100%);
+  border-radius: 9999px;
+}
+.dark .khatam-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #2FA36B 0%, #4ADE80 55%, #F2C94C 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -198,3 +198,55 @@ export const JUZ_LIST: JuzEntry[] = [
 ];
 
 export const POPULAR_SURAH_IDS = [1, 2, 18, 36, 55, 56, 67, 78, 112];
+
+export const MAX_READING_HISTORY = 20;
+
+export const DOA_KHATAM = {
+  title: 'Doa Khatam Al-Qur’an (Ringkas)',
+  arabic:
+    'اَللّٰهُمَّ ارْحَمْنَا بِالْقُرْآنِ، وَاجْعَلْهُ لَنَا إِمَامًا وَنُورًا وَهُدًى وَرَحْمَةً. اَللّٰهُمَّ ذَكِّرْنَا مِنْهُ مَا نُسِّينَا، وَعَلِّمْنَا مِنْهُ مَا جَهِلْنَا، وَارْزُقْنَا تِلَاوَتَهُ آنَاءَ اللَّيْلِ وَأَطْرَافَ النَّهَارِ، وَاجْعَلْهُ لَنَا حُجَّةً يَا رَبَّ الْعَالَمِينَ.',
+  translation:
+    'Ya Allah, rahmatilah kami dengan Al-Qur’an. Jadikanlah ia bagi kami sebagai pemimpin, cahaya, petunjuk, dan rahmat. Ya Allah, ingatkanlah kami darinya apa yang terlupa, ajarkanlah kepada kami darinya apa yang belum kami ketahui, karuniakanlah kami kenikmatan membacanya di waktu malam dan di penghujung siang, serta jadikanlah ia hujjah (pembela) bagi kami, wahai Tuhan seluruh alam.',
+  closingArabic:
+    'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ. وَصَلَّى اللهُ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلَّمَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ.',
+  closingTranslation:
+    'Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, serta lindungilah kami dari azab neraka. Semoga selawat dan salam tercurah kepada junjungan kami Nabi Muhammad beserta keluarga dan sahabatnya. Segala puji bagi Allah, Tuhan seluruh alam.',
+} as const;
+
+export const DOA_KHATAM_LENGKAP = {
+  title: 'Doa Khatam Al-Qur’an (Lengkap)',
+  bismillah: 'بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ',
+  sections: [
+    {
+      arabic:
+        'اَللّٰهُمَّ رَبَّنَا يَا رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيْعُ الْعَلِيْمُ ۞ وَتُبْ عَلَيْنَا يَا مَوْلَانَا إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيْمُ ۞ وَاهْدِنِيْ وَاهْدِنَا وَوَفِّقْنَا إِلَى الْحَقِّ وَإِلَى طَرِيْقٍ مُسْتَقِيْمٍ بِبَرَكَةِ خَتْمِ الْقُرْآنِ الْعَظِيْمِ ۞ وَبِحُرْمَةِ حَبِيْبِكَ وَرَسُوْلِكَ الْكَرِيْمِ ۞ وَاعْفُ عَنَّا يَا كَرِيْمُ ۞ وَاعْفُ عَنَّا يَا رَحِيْمُ ۞ وَاغْفِرْ لَنَا ذُنُوْبَنَا بِفَضْلِكَ وَكَرَمِكَ يَا أَكْرَمَ الْأَكْرَمِيْنَ وَيَا أَرْحَمَ الرَّاحِمِيْنَ ۞',
+      translation:
+        'Ya Allah, Tuhan kami, wahai Tuhan kami, terimalah (amal dan bacaan) kami; sesungguhnya Engkau Maha Mendengar lagi Maha Mengetahui. Terimalah taubat kami, wahai Pelindung kami; sesungguhnya Engkau Maha Penerima taubat lagi Maha Penyayang. Tunjukilah aku, tunjukilah kami, dan berilah kami taufik menuju kebenaran dan jalan yang lurus dengan keberkahan khatam Al-Qur’an yang agung serta kemuliaan kekasih dan rasul-Mu yang mulia. Maafkanlah kami, wahai Dzat Yang Maha Mulia. Maafkanlah kami, wahai Dzat Yang Maha Penyayang. Ampunilah dosa-dosa kami dengan karunia dan kemurahan-Mu, wahai Dzat Yang paling mulia di antara yang mulia dan paling penyayang di antara para penyayang.',
+    },
+    {
+      arabic:
+        'اَللّٰهُمَّ زَيِّنَّا بِزِيْنَةِ خَتْمِ الْقُرْآنِ ۞ وَأَكْرِمْنَا بِكَرَامَةِ خَتْمِ الْقُرْآنِ ۞ وَشَرِّفْنَا بِشَرَافَةِ خَتْمِ الْقُرْآنِ ۞ وَأَلْبِسْنَا بِخِلْعَةِ خَتْمِ الْقُرْآنِ ۞ وَأَدْخِلْنَا الْجَنَّةَ مَعَ الْقُرْآنِ ۞ وَعَافِنَا مِنْ كُلِّ بَلَاءِ الدُّنْيَا وَعَذَابِ الْآخِرَةِ بِحُرْمَةِ خَتْمِ الْقُرْآنِ ۞ وَارْحَمْ جَمِيْعَ أُمَّةِ مُحَمَّدٍ بِحُرْمَةِ خَتْمِ الْقُرْآنِ ۞',
+      translation:
+        'Ya Allah, hiasilah kami dengan perhiasan khatam Al-Qur’an, muliakanlah kami dengan kemuliaan khatam Al-Qur’an, angkatlah derajat kami dengan keluhuran khatam Al-Qur’an, pakaikanlah kepada kami pakaian kebesaran khatam Al-Qur’an, dan masukkanlah kami ke dalam surga bersama Al-Qur’an. Lindungilah kami dari segala bencana dunia dan azab akhirat dengan kemuliaan khatam Al-Qur’an, serta rahmatilah seluruh umat Nabi Muhammad ﷺ dengan kemuliaan khatam Al-Qur’an.',
+    },
+    {
+      arabic:
+        'اَللّٰهُمَّ اجْعَلِ الْقُرْآنَ لَنَا فِي الدُّنْيَا قَرِيْنًا ۞ وَفِي الْقَبْرِ مُوْنِسًا ۞ وَفِي الْقِيَامَةِ شَفِيْعًا ۞ وَعَلَى الصِّرَاطِ نُوْرًا ۞ وَإِلَى الْجَنَّةِ رَفِيْقًا ۞ وَمِنَ النَّارِ سِتْرًا وَحِجَابًا ۞ وَإِلَى الْخَيْرَاتِ كُلِّهَا دَلِيْلًا وَإِمَامًا ۞ بِفَضْلِكَ وَجُوْدِكَ وَكَرَمِكَ يَا أَرْحَمَ الرَّاحِمِيْنَ ۞',
+      translation:
+        'Ya Allah, jadikanlah Al-Qur’an bagi kami sebagai pendamping di dunia, penghibur di alam kubur, pemberi syafaat di hari kiamat, cahaya di atas jembatan sirat, teman menuju surga, tirai dan penghalang dari api neraka, serta penunjuk dan pemimpin menuju segala kebaikan, dengan karunia, kedermawanan, dan kemurahan-Mu, wahai Tuhan Yang Maha Penyayang di antara para penyayang.',
+    },
+    {
+      arabic:
+        'اَللّٰهُمَّ ارْزُقْنَا بِكُلِّ حَرْفٍ مِنَ الْقُرْآنِ حَلَاوَةً، وَبِكُلِّ كَلِمَةٍ كَرَامَةً، وَبِكُلِّ آيَةٍ سَعَادَةً، وَبِكُلِّ سُوْرَةٍ سَلَامَةً، وَبِكُلِّ جُزْءٍ جَزَاءً.',
+      translation:
+        'Ya Allah, karuniakanlah kepada kami pada setiap huruf Al-Qur’an suatu kemanisan, pada setiap kata suatu kemuliaan, pada setiap ayat suatu kebahagiaan, pada setiap surah suatu keselamatan, dan pada setiap juz suatu balasan kebaikan.',
+    },
+  ],
+  note: 'Baris terakhir dilengkapi sesuai lanjutan doa khatam Al-Qur’an yang masyhur.',
+  closingArabic:
+    'وَصَلَّى اللهُ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلَّمَ، وَالْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ.',
+  closingTranslation:
+    'Semoga selawat dan salam tercurah kepada junjungan kami Nabi Muhammad beserta keluarga dan sahabatnya. Segala puji bagi Allah, Tuhan seluruh alam.',
+} as const;
+
+
