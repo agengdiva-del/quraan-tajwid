@@ -833,7 +833,7 @@ export default function App() {
     settings.viewMode === 'mushaf' && settings.showSideTranslation;
 
   return (
-    <div className="h-dvh overflow-hidden flex flex-col bg-[#F6EED9] dark:bg-[#0F0C15] text-[#18141E] dark:text-[#F3EEE3]">
+    <div className="h-dvh overflow-hidden flex flex-col bg-[#F6EED9] dark:bg-[#0F0C15] bg-ornament-app text-[#18141E] dark:text-[#F3EEE3]">
       <TopBar
         isDark={settings.theme === 'dark'}
         viewMode={settings.viewMode}

@@ -60,7 +60,7 @@ export function TranslationPanel({
 
       <div
         id="translation-scroll"
-        className="flex-1 min-h-0 overflow-y-auto thin-scroll divide-y divide-[#F0E3C6] dark:divide-[#241F30] px-1.5"
+        className="flex-1 min-h-0 overflow-y-auto thin-scroll bg-ornament-reading divide-y divide-[#F0E3C6] dark:divide-[#241F30] px-1.5"
       >
         {loading ? (
           <div className="p-3 space-y-4">

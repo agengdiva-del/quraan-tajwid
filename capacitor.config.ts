@@ -4,13 +4,13 @@ const config: CapacitorConfig = {
   appId: 'com.elarjawy.qurantajwid',
   appName: "elArjawy Qur'an Tajwid",
   webDir: 'dist',
-  backgroundColor: '#431060',
+  backgroundColor: '#2E0C40',
   server: {
     androidScheme: 'https',
   },
   android: {
     allowMixedContent: false,
-    backgroundColor: '#431060',
+    backgroundColor: '#2E0C40',
     captureInput: true,
     webContentsDebuggingEnabled: false,
   },

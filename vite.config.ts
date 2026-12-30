@@ -15,8 +15,6 @@ export default defineConfig(() => {
         includeAssets: [
           'favicon.ico',
           'apple-touch-icon.png',
-          'icon.svg',
-          'icon-maskable.svg',
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
@@ -28,8 +26,8 @@ export default defineConfig(() => {
           description:
             "Aplikasi Al-Qur'an tajwid berwarna yang ringan, lengkap dengan terjemahan bahasa Indonesia, audio murottal per ayat, mode gelap, dan pencarian ayat cepat.",
           lang: 'id',
-          theme_color: '#431060',
-          background_color: '#360A47',
+          theme_color: '#2E0C40',
+          background_color: '#2E0C40',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
@@ -58,7 +56,7 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          globIgnores: ['**/assets/aistudio/**'],
+          globIgnores: ['**/assets/aistudio/**', 'icon.svg', 'icon-maskable.svg'],
           navigateFallback: '/index.html',
           cleanupOutdatedCaches: true,
           runtimeCaching: [

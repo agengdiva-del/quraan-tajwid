@@ -33,57 +33,54 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
     <div
       role="presentation"
       onClick={handleDismiss}
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 bg-radial from-[#57197A] via-[#431060] to-[#260634] text-white select-none cursor-pointer transition-opacity duration-450 ease-out ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-[#2E0C40] bg-ornament-splash text-white select-none cursor-pointer overflow-hidden transition-opacity duration-450 ease-out ${
         leaving ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      {/* Subtle decorative gold frame border */}
+      {/* Subtle outer hairline border & corner filigree accents (unbroken above background) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-4 sm:inset-7 rounded-2xl border border-[#F2C94C]/22"
+        className="pointer-events-none absolute inset-3 sm:inset-5 z-20 rounded-xl border border-[#F2C94C]/18"
+      />
+      {[
+        'top-3 left-3 sm:top-5 sm:left-5',
+        'top-3 right-3 sm:top-5 sm:right-5 rotate-90',
+        'bottom-3 right-3 sm:bottom-5 sm:right-5 rotate-180',
+        'bottom-3 left-3 sm:bottom-5 sm:left-5 -rotate-90',
+      ].map((pos, idx) => (
+        <svg
+          key={idx}
+          aria-hidden="true"
+          viewBox="0 0 48 48"
+          fill="none"
+          className={`pointer-events-none absolute ${pos} z-20 w-10 h-10 sm:w-12 sm:h-12 text-[#F2C94C]/32`}
+        >
+          <path d="M2 34V10C2 5.6 5.6 2 10 2H34" stroke="currentColor" strokeWidth="1" />
+          <path d="M6 26V12C6 8.7 8.7 6 12 6H26" stroke="currentColor" strokeWidth="0.7" />
+          <circle cx="10" cy="10" r="2" stroke="currentColor" strokeWidth="0.8" />
+        </svg>
+      ))}
+
+      <img
+        src="/pwa-512x512.png"
+        alt="elArjawy Qur'an Tajwid"
+        className={`relative z-10 w-[min(100vw,100dvh)] h-[min(100vw,100dvh)] object-contain rounded-[19%] transition-transform duration-450 ease-out ${
+          leaving ? 'scale-98' : 'scale-100 splash-enter'
+        }`}
       />
 
-      <div
-        className={`relative flex flex-col items-center text-center transition-transform duration-450 ease-out ${
-          leaving ? 'scale-95' : 'scale-100 splash-enter'
-        }`}
-      >
-        <div className="relative p-1.5 rounded-[28px] bg-gradient-to-br from-[#F8DC78] via-[#D4A024] to-[#8E6211] shadow-[0_14px_40px_rgba(0,0,0,0.45)]">
-          <img
-            src="/pwa-192x192.png"
-            alt="Logo elArjawy Qur'an Tajwid"
-            className="w-24 h-24 sm:w-28 sm:h-28 rounded-[22px] object-cover block"
-          />
-        </div>
-
-        <p
-          lang="ar"
-          dir="rtl"
-          className="arabic-text mt-5 text-2xl sm:text-[26px] text-[#F5D77A] leading-tight"
-        >
-          بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
-        </p>
-
-        <h1 className="mt-2.5 text-2xl sm:text-3xl font-bold tracking-tight text-white">
-          elArjawy Qur'an Tajwid
-        </h1>
-
-        <p className="mt-1.5 text-xs sm:text-sm text-[#E9D7F7]/85 max-w-xs leading-relaxed">
-          Al-Qur’an Tajwid Berwarna · Terjemahan Indonesia · Murottal Per Ayat
-        </p>
-
-        {/* Subtle gold loading track */}
+      {/* Subtle bottom loading bar & tap hint */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-5 sm:bottom-7 pb-[env(safe-area-inset-bottom)] z-20 flex flex-col items-center gap-2.5">
         <div
           aria-hidden="true"
-          className="mt-7 w-36 h-1 rounded-full bg-white/15 overflow-hidden"
+          className="w-36 sm:w-44 h-1 rounded-full bg-white/15 overflow-hidden"
         >
           <div className="h-full rounded-full bg-gradient-to-r from-[#D4A024] via-[#F8DC78] to-[#D4A024] splash-bar" />
         </div>
+        <span className="text-[11px] text-[#F5E6C4]/70 tracking-wide">
+          Ketuk untuk langsung membaca
+        </span>
       </div>
-
-      <span className="absolute bottom-6 pb-[env(safe-area-inset-bottom)] text-[11px] text-white/55 tracking-wide">
-        Ketuk untuk langsung membaca
-      </span>
     </div>
   );
 }

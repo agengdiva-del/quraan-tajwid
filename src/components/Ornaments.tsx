@@ -206,7 +206,59 @@ export function MushafFrame({ pageNumber, onPageClick, overlay, children }: Mush
       <div className="relative flex-1 min-h-0 flex flex-col rounded-[4px] border-[2px] sm:border-[3px] border-[#165E3A] dark:border-[#1E5438] bg-[#E8BE4A] dark:bg-[#8E6B1E] p-[1.5px] sm:p-[2px]">
         {/* Inner fine emerald outline & parchment */}
         <div className="relative flex-1 min-h-0 flex flex-col rounded-[2px] border border-[#165E3A] dark:border-[#246644] bg-[#FFFDF7] dark:bg-[#17141E] p-[1px]">
-          <div className="relative flex-1 min-h-0 flex flex-col rounded-[1px] border border-[#D4A024]/60 dark:border-[#C99E3A]/35 overflow-hidden">
+          <div className="relative flex-1 min-h-0 flex flex-col rounded-[1px] border border-[#D4A024]/60 dark:border-[#C99E3A]/35 overflow-hidden bg-ornament-reading">
+            {/* Whisper-faint central Islamic mandala watermark */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 240 240"
+              fill="none"
+              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 sm:w-72 sm:h-72 text-[#B8861B]/[0.055] dark:text-[#D6AE4B]/[0.045]"
+            >
+              <circle cx="120" cy="120" r="106" stroke="currentColor" strokeWidth="1" />
+              <circle cx="120" cy="120" r="92" stroke="currentColor" strokeWidth="0.8" />
+              <rect
+                x="56"
+                y="56"
+                width="128"
+                height="128"
+                rx="4"
+                stroke="currentColor"
+                strokeWidth="0.9"
+              />
+              <rect
+                x="56"
+                y="56"
+                width="128"
+                height="128"
+                rx="4"
+                transform="rotate(45 120 120)"
+                stroke="currentColor"
+                strokeWidth="0.9"
+              />
+              <circle cx="120" cy="120" r="56" stroke="currentColor" strokeWidth="0.7" />
+              <rect
+                x="88"
+                y="88"
+                width="64"
+                height="64"
+                rx="2"
+                transform="rotate(22.5 120 120)"
+                stroke="currentColor"
+                strokeWidth="0.7"
+              />
+              <rect
+                x="88"
+                y="88"
+                width="64"
+                height="64"
+                rx="2"
+                transform="rotate(67.5 120 120)"
+                stroke="currentColor"
+                strokeWidth="0.7"
+              />
+              <circle cx="120" cy="120" r="18" stroke="currentColor" strokeWidth="0.7" />
+            </svg>
+
             {/* Subtle top diamond accent */}
             <div
               aria-hidden="true"
@@ -223,7 +275,7 @@ export function MushafFrame({ pageNumber, onPageClick, overlay, children }: Mush
 
             <div
               id="mushaf-scroll"
-              className="flex-1 min-h-0 overflow-y-auto thin-scroll px-3 sm:px-4 md:px-5 pt-2 pb-3.5 flex flex-col"
+              className="relative z-[1] flex-1 min-h-0 overflow-y-auto thin-scroll px-3 sm:px-4 md:px-5 pt-2 pb-3.5 flex flex-col"
             >
               {children}
             </div>
