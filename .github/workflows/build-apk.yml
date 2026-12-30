@@ -59,7 +59,11 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
-          node scripts/prepare-android.mjs
+          if [ -d "resources/android/mipmap-mdpi" ]; then
+            node scripts/prepare-android.mjs
+          else
+            echo "::warning::Folder resources/android/mipmap-mdpi tidak ditemukan, melewati scripts/prepare-android.mjs dan memakai ikon bawaan Capacitor."
+          fi
 
       - name: Check optional release keystore secrets
         id: keystore
@@ -84,7 +88,12 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: node scripts/prepare-android.mjs
+        run: |
+          if [ -d "resources/android/mipmap-mdpi" ]; then
+            node scripts/prepare-android.mjs
+          else
+            echo "::warning::Folder resources/android/mipmap-mdpi tidak ditemukan, melewati re-apply scripts/prepare-android.mjs."
+          fi
 
       - name: Build Debug APK (ready to install directly)
         if: steps.keystore.outputs.signed != 'true'
